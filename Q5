@@ -15,7 +15,7 @@ public class Main{
             }
         }
 
-        return -1;
+        return 0;
     }
 
     // Method 2: Search all rows and book the first suitable block
