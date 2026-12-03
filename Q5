@@ -1,0 +1,115 @@
+public class Main{
+
+    // Method 1: Find the starting index of consecutive available seats in one row
+    public static int findConsecutiveSeats(int[] row, int groupSize) {
+        int count = 0;
+
+        for (int i = 0; i < row.length; i++) {
+            if (row[i] == 0) {
+                count = count + 1;
+                if (count == groupSize) {
+                    return i - groupSize + 1;
+                }
+            } else {
+                count = 0;
+            }
+        }
+
+        return -1;
+    }
+
+    // Method 2: Search all rows and book the first suitable block
+    public static boolean bookGroup(int[][] seats, int groupSize) {
+        for (int r = 0; r < seats.length; r++) {
+            int startIndex = findConsecutiveSeats(seats[r], groupSize);
+
+            if (startIndex != -1) {
+                for (int c = startIndex; c < startIndex + groupSize; c++) {
+                    seats[r][c] = 1;
+                }
+
+                int rowNumber = r + 1;
+                int startSeat = startIndex + 1;
+                int endSeat = startIndex + groupSize;
+                System.out.println("Booked Row " + rowNumber + ", Seats " + startSeat + "-" + endSeat + ".");
+                return true;
+            }
+        }
+
+        System.out.println("Booking unsuccessful.");
+        return false;
+    }
+
+    // Method 3: Display the current seating arrangement
+    public static void displaySeats(int[][] seats) {
+        for (int r = 0; r < seats.length; r++) {
+            for (int c = 0; c < seats[r].length; c++) {
+                System.out.print(seats[r][c] + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    // Main method: Get inputs and run the booking process
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        // 1. Input rows and seats per row with validation
+        System.out.print("Enter rows and seats per row: ");
+        int rows = input.nextInt();
+        int cols = input.nextInt();
+
+        while (rows < 1 || rows > 5 || cols < 3 || cols > 10) {
+            System.out.print("Invalid input. Enter rows (1-5) and seats per row (3-10): ");
+            rows = input.nextInt();
+            cols = input.nextInt();
+        }
+
+        int[][] seats = new int[rows][cols];
+
+        // 2. Input initial seats for each row with validation
+        for (int r = 0; r < rows; r++) {
+            boolean valid = false;
+            while (!valid) {
+                System.out.print("Enter row " + (r + 1) + ": ");
+                valid = true;
+                for (int c = 0; c < cols; c++) {
+                    seats[r][c] = input.nextInt();
+                    if (seats[r][c] != 0 && seats[r][c] != 1) {
+                        valid = false;
+                    }
+                }
+                if (!valid) {
+                    System.out.println("Invalid values. Please enter only 0 or 1.");
+                }
+            }
+        }
+
+        // 3. Input number of booking requests with validation
+        System.out.print("Enter number of booking requests: ");
+        int requests = input.nextInt();
+
+        while (requests < 1 || requests > 10) {
+            System.out.print("Invalid input. Enter number of booking requests (1-10): ");
+            requests = input.nextInt();
+        }
+
+        // 4. Process each booking request
+        for (int req = 1; req <= requests; req++) {
+            System.out.print("Request " + req + " group size: ");
+            int groupSize = input.nextInt();
+
+            while (groupSize < 1 || groupSize > cols) {
+                System.out.print("Invalid group size. Enter group size (1-" + cols + "): ");
+                groupSize = input.nextInt();
+            }
+
+            System.out.println();
+            System.out.println("Request " + req + ":");
+            bookGroup(seats, groupSize);
+            displaySeats(seats);
+        }
+
+        input.close();
+    }
+}
