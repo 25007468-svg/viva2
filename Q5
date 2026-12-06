@@ -1,6 +1,6 @@
-public class Main{
+import java .util.Scanner;
 
-    // Method 1: Find the starting index of consecutive available seats in one row
+public class Main{
     public static int findConsecutiveSeats(int[] row, int groupSize) {
         int count = 0;
 
