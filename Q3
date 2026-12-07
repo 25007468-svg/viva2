@@ -1,0 +1,113 @@
+import java.util.Scanner;
+
+public class CircularStreetlightAnalyzer {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        // 1. Read and validate the number of lights (3 - 20)
+        int n;
+        while (true) {
+            System.out.print("Enter number of lights: ");
+            n = scanner.nextInt();
+            if (n >= 3 && n <= 20) {
+                break;
+            }
+            System.out.println("Invalid input. Number of lights must be between 3 and 20.");
+        }
+
+        // 2. Read and validate brightness readings (0 - 100)
+        int[] brightness = new int[n];
+        while (true) {
+            System.out.print("Enter brightness readings: ");
+            boolean allValid = true;
+            for (int i = 0; i < n; i++) {
+                brightness[i] = scanner.nextInt();
+                if (brightness[i] < 0 || brightness[i] > 100) {
+                    allValid = false;
+                }
+            }
+            if (allValid) {
+                break;
+            }
+            System.out.println("Invalid input. Brightness readings must be between 0 and 100.");
+            scanner.nextLine(); // Clear any remaining invalid tokens on the line
+        }
+
+        // 3. Perform calculations using the required methods
+        int[] scores = calculateScores(brightness);
+        int darkestIndex = findDarkestLight(scores);
+        int longestFaulty = longestFaultyRun(brightness);
+
+        // 4. Display results in the required format
+        System.out.print("Neighbourhood scores:");
+        for (int score : scores) {
+            System.out.print(" " + score);
+        }
+        System.out.println();
+
+        // Output light numbers starting from 1
+        System.out.println("Darkest neighbourhood: Light " + (darkestIndex + 1));
+        System.out.println("Lowest score: " + scores[darkestIndex]);
+        System.out.println("Longest faulty sequence: " + longestFaulty);
+
+        scanner.close();
+    }
+
+    /**
+     * Returns a new array of neighbourhood scores without modifying the input array.
+     */
+    public static int[] calculateScores(int[] brightness) {
+        int n = brightness.length;
+        int[] scores = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            int prev = brightness[(i - 1 + n) % n]; // Circular wrap to last light
+            int curr = brightness[i];
+            int next = brightness[(i + 1) % n];     // Circular wrap to first light
+            scores[i] = prev + curr + next;
+        }
+
+        return scores;
+    }
+
+    /**
+     * Returns the zero-based index of the light with the lowest score.
+     * Selects the smallest index in case of a tie.
+     */
+    public static int findDarkestLight(int[] scores) {
+        int minIndex = 0;
+        for (int i = 1; i < scores.length; i++) {
+            // Strictly less than (<) ensures the smallest index is kept on ties
+            if (scores[i] < scores[minIndex]) {
+                minIndex = i;
+            }
+        }
+        return minIndex;
+    }
+
+    /**
+     * Returns the length of the longest circular sequence of zero readings.
+     * Returns 0 if no lights are faulty.
+     */
+    public static int longestFaultyRun(int[] brightness) {
+        int n = brightness.length;
+        int maxRun = 0;
+        int currentRun = 0;
+
+        // Loop 2 * n times to handle wrap-around from the last light to the first
+        for (int i = 0; i < 2 * n; i++) {
+            if (brightness[i % n] == 0) {
+                currentRun++;
+                if (currentRun > maxRun) {
+                    maxRun = currentRun;
+                }
+            } else {
+                currentRun = 0;
+            }
+        }
+
+        // Count each physical light at most once
+        return Math.min(maxRun, n);
+    }
+}
