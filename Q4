@@ -1,0 +1,148 @@
+import java.util.Scanner;
+
+public class WorkshopFeedbackDashboard {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        int numParticipants;
+        // 1. Read and validate number of participants (2 - 10)
+        while (true) {
+            System.out.print("Enter number of participants: ");
+            numParticipants = scanner.nextInt();
+            if (numParticipants >= 2 && numParticipants <= 10) {
+                break;
+            }
+        }
+
+        int numWorkshops;
+        // 2. Read and validate number of workshops (2 - 5)
+        while (true) {
+            System.out.print("Enter number of workshops: ");
+            numWorkshops = scanner.nextInt();
+            if (numWorkshops >= 2 && numWorkshops <= 5) {
+                break;
+            }
+        }
+
+        // Rows represent participants, columns represent workshops
+        int[][] ratings = new int[numParticipants][numWorkshops];
+
+        // 3. Read and validate every participant's ratings (1 - 5)
+        for (int i = 0; i < numParticipants; i++) {
+            while (true) {
+                System.out.print("Participant " + (i + 1) + " ratings: ");
+                int[] tempRow = new int[numWorkshops];
+                boolean isValid = true;
+
+                for (int j = 0; j < numWorkshops; j++) {
+                    tempRow[j] = scanner.nextInt();
+                    if (tempRow[j] < 1 || tempRow[j] > 5) {
+                        isValid = false;
+                    }
+                }
+
+                if (isValid) {
+                    ratings[i] = tempRow;
+                    break;
+                }
+            }
+        }
+
+        System.out.println();
+
+        // 4. Calculate workshop averages and display summary table
+        double[] workshopAverages = calculateWorkshopAverages(ratings);
+
+        System.out.printf("%-8s %-7s %-12s %s%n", "Workshop", "Average", "Positive (%)", "Target");
+        for (int j = 0; j < numWorkshops; j++) {
+            double positivePct = calculatePositivePercentage(ratings, j);
+            String targetStatus = (positivePct >= 75.0) ? "Achieved" : "Not Achieved";
+            System.out.printf("%-8d %-7.2f %-12.2f %s%n", (j + 1), workshopAverages[j], positivePct, targetStatus);
+        }
+
+        System.out.println();
+
+        // 5. Find and display the best workshop and most satisfied participant
+        int bestWorkshopIndex = findBestWorkshop(workshopAverages);
+        int mostSatisfiedParticipantIndex = findMostSatisfiedParticipant(ratings);
+
+        System.out.println("Best workshop: Workshop " + (bestWorkshopIndex + 1));
+        System.out.println("Most satisfied participant: Participant " + (mostSatisfiedParticipantIndex + 1));
+
+        scanner.close();
+    }
+
+    /**
+     * Returns the average rating for every workshop.
+     */
+    public static double[] calculateWorkshopAverages(int[][] ratings) {
+        int numParticipants = ratings.length;
+        int numWorkshops = ratings[0].length;
+        double[] averages = new double[numWorkshops];
+
+        for (int j = 0; j < numWorkshops; j++) {
+            double sum = 0;
+            for (int i = 0; i < numParticipants; i++) {
+                sum += ratings[i][j];
+            }
+            averages[j] = sum / numParticipants;
+        }
+
+        return averages;
+    }
+
+    /**
+     * Returns the percentage of participants who rated the specified workshop 4 or 5.
+     */
+    public static double calculatePositivePercentage(int[][] ratings, int workshopIndex) {
+        int numParticipants = ratings.length;
+        int positiveCount = 0;
+
+        for (int i = 0; i < numParticipants; i++) {
+            if (ratings[i][workshopIndex] == 4 || ratings[i][workshopIndex] == 5) {
+                positiveCount++;
+            }
+        }
+
+        return ((double) positiveCount / numParticipants) * 100.0;
+    }
+
+    /**
+     * Returns the zero-based index of the selected best workshop.
+     * Chooses the smallest workshop number on ties by using strictly greater (>).
+     */
+    public static int findBestWorkshop(double[] averages) {
+        int bestIndex = 0;
+        for (int j = 1; j < averages.length; j++) {
+            if (averages[j] > averages[bestIndex]) {
+                bestIndex = j;
+            }
+        }
+        return bestIndex;
+    }
+
+    /**
+     * Returns the zero-based index of the selected most satisfied participant.
+     * Chooses the smallest participant number on ties by using strictly greater (>).
+     */
+    public static int findMostSatisfiedParticipant(int[][] ratings) {
+        int bestParticipantIndex = 0;
+        double highestAverage = -1.0;
+
+        for (int i = 0; i < ratings.length; i++) {
+            double sum = 0;
+            for (int j = 0; j < ratings[i].length; j++) {
+                sum += ratings[i][j];
+            }
+            double average = sum / ratings[i].length;
+
+            if (average > highestAverage) {
+                highestAverage = average;
+                bestParticipantIndex = i;
+            }
+        }
+
+        return bestParticipantIndex;
+    }
+}
